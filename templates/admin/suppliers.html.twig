@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+{% block title %}Suppliers · Management{% endblock %}
+{% block body %}
+    <h1>Suppliers</h1>
+    <p><a href="{{ path('admin_dashboard') }}">Back to management</a></p>
+    <section class="form-card">
+        <h2>Add supplier</h2>
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('supplier_create') }}">
+            <label>Name <input name="name" maxlength="160" required></label>
+            <label>Email <input name="email" type="email" maxlength="254"></label>
+            <label>Phone <input name="phone" maxlength="32"></label>
+            <button type="submit">Add supplier</button>
+        </form>
+    </section>
+    <h2>Supplier list</h2>
+    <ul class="record-list">
+        {% for supplier in suppliers %}<li>{{ supplier.name }}{% if supplier.email %} · {{ supplier.email }}{% endif %}{% if not supplier.active %} · inactive{% endif %}</li>
+        {% else %}<li>No suppliers yet.</li>{% endfor %}
+    </ul>
+{% endblock %}

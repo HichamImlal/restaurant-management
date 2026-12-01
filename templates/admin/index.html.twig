@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block title %}Management · Restaurant Management{% endblock %}
+{% block body %}
+    <h1>Management</h1>
+    <div class="stat-grid">
+        <article class="card"><strong>{{ ingredient_count }}</strong><span>ingredients</span></article>
+        <article class="card"><strong>{{ supplier_count }}</strong><span>suppliers</span></article>
+        <article class="card"><strong>{{ dish_count }}</strong><span>active dishes</span></article>
+        <article class="card"><strong>{{ menu_count }}</strong><span>active menus</span></article>
+    </div>
+    <nav class="admin-nav" aria-label="Management sections">
+        <a href="{{ path('admin_ingredients') }}">Ingredients and stock</a>
+        <a href="{{ path('admin_suppliers') }}">Suppliers</a>
+        <a href="{{ path('admin_purchases') }}">Receive a purchase</a>
+        <a href="{{ path('admin_dishes') }}">Dishes and recipes</a>
+        <a href="{{ path('admin_preparations') }}">Reusable preparations</a>
+        <a href="{{ path('admin_menus') }}">Menus</a>
+    </nav>
+{% endblock %}

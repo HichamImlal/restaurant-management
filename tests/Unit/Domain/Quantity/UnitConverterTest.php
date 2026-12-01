@@ -32,6 +32,11 @@ final class UnitConverterTest extends TestCase
         (new UnitConverter())->toBaseMilli('1', Unit::LITRE, Unit::GRAM);
     }
 
+    public function testCanRepresentAnExplicitZeroForCountsAndThresholds(): void
+    {
+        self::assertSame(0, (new UnitConverter())->toBaseMilli('0', Unit::GRAM, Unit::GRAM, allowZero: true));
+    }
+
     #[DataProvider('invalidQuantities')]
     public function testRejectsInvalidQuantities(string $amount): void
     {

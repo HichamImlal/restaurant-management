@@ -34,6 +34,11 @@ class MenuChoice
         $this->surchargeCents = (string) $surchargeCents;
     }
 
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
     public function attachTo(MenuSection $section): void
     {
         if ($this->section !== null && $this->section !== $section) {

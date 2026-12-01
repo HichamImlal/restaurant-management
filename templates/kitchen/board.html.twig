@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+{% block title %}Kitchen board · Restaurant Management{% endblock %}
+{% block body %}
+    <h1>Kitchen board</h1>
+    <div class="card-grid">
+        {% for order in orders %}
+            <article class="card">
+                <h2>Order {{ order.id }}{% if order.tableNumber %} · Table {{ order.tableNumber }}{% endif %}</h2>
+                <p>Received {{ order.createdAt|date('H:i') }}</p>
+                <ul class="kitchen-lines">
+                    {% for line in order.lines %}
+                        <li>
+                            <strong>{{ line.quantity }} × {{ line.itemNameSnapshot }}</strong>
+                            <span class="status">{{ line.status.value }}</span>
+                            {% if line.status.value == 'waiting' %}
+                                <form method="post" action="{{ path('kitchen_line_start', {id: line.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('kitchen_start_' ~ line.id) }}">
+                                    <button type="submit">Start</button>
+                                </form>
+                            {% elseif line.status.value == 'preparing' %}
+                                <form method="post" action="{{ path('kitchen_line_ready', {id: line.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('kitchen_ready_' ~ line.id) }}">
+                                    <button type="submit">Mark ready</button>
+                                </form>
+                            {% endif %}
+                            {% if line.menu %}
+                                <ul>{% for selection in line.selections %}<li>{{ selection.dishNameSnapshot }}</li>{% endfor %}</ul>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </article>
+        {% else %}
+            <p>No orders are waiting for the kitchen.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

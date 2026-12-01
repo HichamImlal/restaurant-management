@@ -8,6 +8,9 @@ security:
                 class: App\Entity\User
                 property: email
 
+    role_hierarchy:
+        ROLE_MANAGER: [ROLE_SERVER, ROLE_KITCHEN]
+
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
@@ -15,8 +18,19 @@ security:
         main:
             lazy: true
             provider: app_user_provider
+            user_checker: App\Security\UserChecker
+            custom_authenticators:
+                - App\Security\LoginFormAuthenticator
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
+            logout:
+                path: app_logout
+                target: menu_index
 
     access_control:
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/logout, roles: ROLE_USER }
         - { path: ^/admin, roles: ROLE_MANAGER }
         - { path: ^/kitchen, roles: ROLE_KITCHEN }
         - { path: ^/orders, roles: ROLE_SERVER }

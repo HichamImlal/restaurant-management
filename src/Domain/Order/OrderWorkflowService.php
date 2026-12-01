@@ -13,6 +13,8 @@ use App\Entity\OrderSelection;
 use App\Entity\RestaurantOrder;
 use App\Entity\StockMovement;
 use App\Entity\StockReservation;
+use App\Entity\User;
+use App\Domain\Security\StaffRole;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use DomainException;
@@ -134,6 +136,16 @@ final class OrderWorkflowService
         });
     }
 
+    public function startPreparation(OrderLine $line, User $actor): void
+    {
+        $this->transitionKitchenLine($line, $actor, static fn (OrderLine $orderLine) => $orderLine->startPreparation());
+    }
+
+    public function markReady(OrderLine $line, User $actor): void
+    {
+        $this->transitionKitchenLine($line, $actor, static fn (OrderLine $orderLine) => $orderLine->markReady());
+    }
+
     public function cancelOrder(RestaurantOrder $order): void
     {
         if ($order->getId() === null) {
@@ -239,5 +251,27 @@ final class OrderWorkflowService
             throw new OverflowException('Combined order ingredient quantity is too large.');
         }
         return $left + $right;
+    }
+
+    private function transitionKitchenLine(OrderLine $line, User $actor, callable $transition): void
+    {
+        if (!$actor->isActive() || (!$actor->hasStaffRole(StaffRole::KITCHEN) && !$actor->hasStaffRole(StaffRole::MANAGER))) {
+            throw new DomainException('Only active kitchen staff or managers can update kitchen orders.');
+        }
+        $order = $line->getOrder();
+        if ($order === null || $order->getId() === null || $line->getId() === null) {
+            throw new DomainException('Order line must belong to a saved order.');
+        }
+
+        $this->entityManager->wrapInTransaction(function () use ($line, $order, $transition): void {
+            $this->entityManager->lock($order, LockMode::PESSIMISTIC_WRITE);
+            $this->entityManager->refresh($order);
+            $this->entityManager->lock($line, LockMode::PESSIMISTIC_WRITE);
+            $this->entityManager->refresh($line);
+            if ($order->getStatus() !== OrderStatus::PLACED) {
+                throw new DomainException('Only placed orders can be updated by the kitchen.');
+            }
+            $transition($line);
+        });
     }
 }

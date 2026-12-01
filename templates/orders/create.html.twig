@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+{% block title %}New order · Restaurant Management{% endblock %}
+{% block body %}
+    <h1>Take an order</h1>
+    <p><a href="{{ path('orders_index') }}">Back to orders</a></p>
+    <section class="card-grid">
+        {% for dish in dishes %}
+            <article class="card">
+                <h2>{{ dish.name }}</h2>
+                <p>{{ (dish.priceCents / 100)|number_format(2, '.', ',') }} MAD</p>
+                <form method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('order_create') }}">
+                    <input type="hidden" name="dish_id" value="{{ dish.id }}">
+                    <label>Quantity <input type="number" name="quantity" min="1" max="100" value="1" required></label>
+                    <label>Table (optional) <input type="number" name="table_number" min="1"></label>
+                    <button type="submit">Send dish to kitchen</button>
+                </form>
+            </article>
+        {% endfor %}
+        {% for menu in menus %}
+            <article class="card">
+                <h2>{{ menu.name }}</h2>
+                <p>{{ (menu.priceCents / 100)|number_format(2, '.', ',') }} MAD</p>
+                <form method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('order_create') }}">
+                    <input type="hidden" name="menu_id" value="{{ menu.id }}">
+                    <label>Quantity <input type="number" name="quantity" min="1" max="100" value="1" required></label>
+                    <label>Table (optional) <input type="number" name="table_number" min="1"></label>
+                    {% for section in menu.sections %}
+                        <fieldset class="section-box">
+                            <legend>{{ section.name }} (choose {{ section.minimumChoices }}–{{ section.maximumChoices }})</legend>
+                            {% for choice in section.choices %}
+                                {% if choice.dish.active %}
+                                    <label class="choice-row"><input type="checkbox" name="selections[{{ section.id }}][]" value="{{ choice.id }}"> {{ choice.dish.name }}{% if choice.surchargeCents %} (+{{ (choice.surchargeCents / 100)|number_format(2, '.', ',') }} MAD){% endif %}</label>
+                                {% endif %}
+                            {% endfor %}
+                        </fieldset>
+                    {% endfor %}
+                    <button type="submit">Send menu to kitchen</button>
+                </form>
+            </article>
+        {% endfor %}
+    </section>
+{% endblock %}

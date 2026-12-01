@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+{% block title %}Menus · Management{% endblock %}
+{% block body %}
+    <h1>Menus</h1>
+    <p><a href="{{ path('admin_dashboard') }}">Back to management</a></p>
+    {% if dishes is empty %}
+        <p>Add active dishes before building a menu.</p>
+    {% else %}
+        <section class="form-card wide-form">
+            <h2>Add menu</h2>
+            <form method="post">
+                <input type="hidden" name="_token" value="{{ csrf_token('menu_create') }}">
+                <label>Name <input name="name" maxlength="150" required></label>
+                <label>Price (MAD) <input name="price" inputmode="decimal" placeholder="80.00" pattern="[0-9]+(\.[0-9]{1,2})?" required></label>
+                {% for default_name in ['Starter', 'Main', 'Dessert'] %}
+                    {% set index = loop.index0 %}
+                    <fieldset class="section-box">
+                        <legend>Section {{ loop.index }}</legend>
+                        <label>Name <input name="sections[{{ index }}][name]" value="{{ default_name }}" maxlength="100" required></label>
+                        <label>Minimum choices <input name="sections[{{ index }}][minimum]" type="number" min="0" value="{{ index == 2 ? 0 : 1 }}" required></label>
+                        <label>Maximum choices <input name="sections[{{ index }}][maximum]" type="number" min="1" value="1" required></label>
+                        <div class="choice-grid">
+                            {% for dish in dishes %}
+                                <label><input type="checkbox" name="sections[{{ index }}][dishes][]" value="{{ dish.id }}"> {{ dish.name }}</label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                {% endfor %}
+                <button type="submit">Add menu</button>
+            </form>
+        </section>
+    {% endif %}
+    <h2>Menu list</h2>
+    <ul class="record-list">
+        {% for menu in menus %}<li>{{ menu.name }} — {{ (menu.priceCents / 100)|number_format(2, '.', ',') }} MAD ({{ menu.active ? 'active' : 'inactive' }})</li>
+        {% else %}<li>No menus yet.</li>{% endfor %}
+    </ul>
+{% endblock %}

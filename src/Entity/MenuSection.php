@@ -59,6 +59,11 @@ class MenuSection
         $this->menu = $menu;
     }
 
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
     public function getMenu(): ?Menu
     {
         return $this->menu;
