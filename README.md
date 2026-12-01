@@ -11,7 +11,7 @@ A web application for managing a restaurant's menu, recipes, kitchen orders, ing
 
 ## Current status
 
-The repository currently contains the application and Docker scaffold. Domain features, screens, migrations, and demo data are still being built.
+The repository contains the Symfony scaffold and the first domain model, migration, stock and order rules, and Open Food Facts client. Staff screens, demo data, and full installation and test verification are still in progress.
 
 ## Start the local environment
 
@@ -21,6 +21,10 @@ The repository currently contains the application and Docker scaffold. Domain fe
 4. Open <http://localhost:8080>.
 
 The first image build needs internet access to download PHP packages and container images. Do not reuse the example database passwords outside local development.
+
+## Open Food Facts data
+
+Ingredient product details are looked up by barcode and cached for 24 hours. The application identifies itself with the configured User-Agent and limits outbound product lookups to 15 per minute. Product data may be incomplete: API allergens are suggestions for staff review, and missing data remains unknown. Product information is attributed to [Open Food Facts](https://world.openfoodfacts.org/) and is subject to the [Open Database License](https://opendatacommons.org/licenses/odbl/).
 
 ## Tests
 

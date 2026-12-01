@@ -1,6 +1,11 @@
 doctrine:
     dbal:
-        url: '%env(resolve:DATABASE_URL)%'
+        driver: pdo_mysql
+        host: '%env(MYSQL_HOST)%'
+        port: '%env(int:MYSQL_PORT)%'
+        dbname: '%env(MYSQL_DATABASE)%'
+        user: '%env(MYSQL_USER)%'
+        password: '%env(MYSQL_PASSWORD)%'
         server_version: '8.0.37'
         charset: utf8mb4
 
