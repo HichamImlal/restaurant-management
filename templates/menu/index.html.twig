@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Menu · Restaurant Management{% endblock %}
+
+{% block body %}
+    <h1>Our menu</h1>
+    <p class="intro">Ask a staff member about ingredients if any allergen information is unknown or conflicting.</p>
+
+    {% if menu_cards is not empty %}
+        <section aria-labelledby="menus-heading">
+            <h2 id="menus-heading">Menus</h2>
+            <div class="card-grid">
+                {% for card in menu_cards %}
+                    <article class="card">
+                        <h3>{{ card.menu.name }}</h3>
+                        <p class="price">{{ (card.menu.priceCents / 100)|number_format(2, '.', ',') }} MAD</p>
+                        {% for section in card.sections %}
+                            <h4>{{ section.section.name }}</h4>
+                            <p class="muted">Choose {{ section.section.minimumChoices }}–{{ section.section.maximumChoices }}</p>
+                            <ul class="choice-list">
+                                {% for item in section.choices %}
+                                    <li>
+                                        {{ item.choice.dish.name }}
+                                        {% if item.choice.surchargeCents > 0 %}
+                                            <span class="muted">(+{{ (item.choice.surchargeCents / 100)|number_format(2, '.', ',') }} MAD)</span>
+                                        {% endif %}
+                                        {{ _self.allergen_label(item.allergens) }}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endfor %}
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <section aria-labelledby="dishes-heading">
+        <h2 id="dishes-heading">Dishes</h2>
+        {% if dish_cards is empty %}
+            <p>No dishes are available yet.</p>
+        {% else %}
+            <div class="card-grid">
+                {% for item in dish_cards %}
+                    <article class="card">
+                        <h3>{{ item.dish.name }}</h3>
+                        {% if item.dish.description %}<p>{{ item.dish.description }}</p>{% endif %}
+                        <p class="price">{{ (item.dish.priceCents / 100)|number_format(2, '.', ',') }} MAD</p>
+                        {{ _self.allergen_label(item.allergens) }}
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}
+
+{% macro allergen_label(summary) %}
+    {% if summary.status.value == 'verified' %}
+        {% if summary.allergens is empty %}
+            <p class="allergen-safe">Allergen information reviewed; no allergens are listed.</p>
+        {% else %}
+            <p class="allergen-known">Reviewed allergens: {{ summary.allergens|join(', ') }}</p>
+        {% endif %}
+    {% elseif summary.status.value == 'conflict' %}
+        <p class="allergen-unknown">Allergen information is conflicting. Please ask staff.</p>
+    {% else %}
+        <p class="allergen-unknown">Allergen information is not fully verified. Please ask staff.</p>
+    {% endif %}
+{% endmacro %}

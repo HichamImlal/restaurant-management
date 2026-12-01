@@ -1,0 +1,9 @@
+/.env
+/.env.local
+/.env.*.local
+/vendor/
+/var/
+/public/bundles/
+/phpunit.xml
+.phpunit.result.cache
+.DS_Store

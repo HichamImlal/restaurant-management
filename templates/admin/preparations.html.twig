@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+{% block title %}Preparations · Management{% endblock %}
+{% block body %}
+    <h1>Reusable preparations</h1>
+    <p><a href="{{ path('admin_dashboard') }}">Back to management</a></p>
+    <section class="form-card wide-form">
+        <h2>Add preparation</h2>
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('preparation_create') }}">
+            <label>Name <input name="name" maxlength="150" required></label>
+            <label>Yield amount <input name="yield_quantity" type="number" min="0.001" step="0.001" required></label>
+            <label>Yield unit <select name="yield_unit">{% for unit in units %}<option value="{{ unit.value }}">{{ unit.value }}</option>{% endfor %}</select></label>
+            <h3>Recipe components for the full yield</h3>
+            <div class="component-grid">
+                {% for ingredient in ingredients %}
+                    <label>{{ ingredient.name }} ({{ ingredient.baseUnit.value }})
+                        <input name="ingredient_quantity[{{ ingredient.id }}]" type="number" min="0" step="0.001" placeholder="0">
+                    </label>
+                {% endfor %}
+            </div>
+            {% if available_preparations is not empty %}
+                <h3>Other preparations</h3>
+                <div class="component-grid">
+                    {% for preparation in available_preparations %}
+                        <label>{{ preparation.name }} ({{ preparation.recipe.yieldUnit.value }})
+                            <input name="preparation_quantity[{{ preparation.id }}]" type="number" min="0" step="0.001" placeholder="0">
+                        </label>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <button type="submit">Add preparation</button>
+        </form>
+    </section>
+    <h2>Preparation list</h2>
+    <ul class="record-list">
+        {% for preparation in preparations %}<li>{{ preparation.name }} — yields {{ (preparation.recipe.yieldMilli / 1000)|number_format(3, '.', ',') }} {{ preparation.recipe.yieldUnit.value }}</li>
+        {% else %}<li>No preparations yet.</li>{% endfor %}
+    </ul>
+{% endblock %}

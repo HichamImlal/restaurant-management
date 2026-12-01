@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Restaurant Management{% endblock %}</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="{{ path('menu_index') }}">Restaurant Management</a>
+    <nav aria-label="Main navigation">
+        <a href="{{ path('menu_index') }}">Menu</a>
+        {% if app.user %}
+            <a href="{{ path('dashboard') }}">Staff dashboard</a>
+            <a href="{{ path('app_logout') }}">Sign out</a>
+        {% else %}
+            <a href="{{ path('app_login') }}">Staff sign in</a>
+        {% endif %}
+    </nav>
+</header>
+<main class="container">
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}<p class="flash flash-{{ label }}" role="status">{{ message }}</p>{% endfor %}
+    {% endfor %}
+    {% block body %}{% endblock %}
+</main>
+<footer class="site-footer">
+    Product information may come from <a href="https://world.openfoodfacts.org/" rel="noopener noreferrer">Open Food Facts</a>.
+</footer>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+{% block title %}Orders · Restaurant Management{% endblock %}
+{% block body %}
+    <h1>Orders</h1>
+    <p><a class="button-link" href="{{ path('orders_create') }}">Take a new order</a></p>
+    <div class="card-grid">
+        {% for order in orders %}
+            <article class="card">
+                <h2>Order {{ order.id }}{% if order.tableNumber %} · Table {{ order.tableNumber }}{% endif %}</h2>
+                <p>{{ order.status.value|replace({'_': ' '})|title }} · {{ order.createdAt|date('Y-m-d H:i') }}</p>
+                <ul>
+                    {% for line in order.lines %}
+                        <li>{{ line.quantity }} × {{ line.itemNameSnapshot }} — {{ (line.unitPriceCents / 100)|number_format(2, '.', ',') }} MAD / each ({{ line.status.value }})</li>
+                    {% endfor %}
+                </ul>
+                {% if order.status.value in ['draft', 'placed'] and (order.createdBy == app.user or is_granted('ROLE_MANAGER')) %}
+                    <form method="post" action="{{ path('orders_cancel', {id: order.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('order_cancel_' ~ order.id) }}">
+                        <button class="button-danger" type="submit">Cancel order</button>
+                    </form>
+                {% endif %}
+            </article>
+        {% else %}
+            <p>No orders yet.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

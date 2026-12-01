@@ -1,0 +1,24 @@
+doctrine:
+    dbal:
+        driver: pdo_mysql
+        host: '%env(MYSQL_HOST)%'
+        port: '%env(int:MYSQL_PORT)%'
+        dbname: '%env(MYSQL_DATABASE)%'
+        user: '%env(MYSQL_USER)%'
+        password: '%env(MYSQL_PASSWORD)%'
+        server_version: '8.0.37'
+        charset: utf8mb4
+
+    orm:
+        auto_generate_proxy_classes: true
+        report_fields_where_declared: true
+        validate_xml_mapping: true
+        naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+        auto_mapping: true
+        mappings:
+            App:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Entity'
+                prefix: 'App\Entity'
+                alias: App

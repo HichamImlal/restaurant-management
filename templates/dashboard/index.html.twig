@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Staff dashboard · Restaurant Management{% endblock %}
+
+{% block body %}
+    <h1>Staff dashboard</h1>
+    <p>Signed in as {{ app.user.email }}.</p>
+    <ul class="dashboard-links">
+        {% if is_granted('ROLE_SERVER') %}<li><a href="{{ path('orders_index') }}">Take an order</a></li>{% endif %}
+        {% if is_granted('ROLE_KITCHEN') %}<li><a href="{{ path('kitchen_board') }}">Kitchen board</a></li>{% endif %}
+        {% if is_granted('ROLE_MANAGER') %}<li><a href="{{ path('admin_dashboard') }}">Management</a></li>{% endif %}
+    </ul>
+{% endblock %}

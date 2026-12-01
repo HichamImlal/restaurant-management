@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+{% block title %}Dishes · Management{% endblock %}
+{% block body %}
+    <h1>Dishes and recipes</h1>
+    <p><a href="{{ path('admin_dashboard') }}">Back to management</a></p>
+    <section class="form-card wide-form">
+        <h2>Add dish</h2>
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('dish_create') }}">
+            <label>Dish name <input name="name" maxlength="150" required></label>
+            <label>Description <textarea name="description" rows="2" maxlength="5000"></textarea></label>
+            <label>Price (MAD) <input name="price" inputmode="decimal" placeholder="25.00" pattern="[0-9]+(\.[0-9]{1,2})?" required></label>
+            <h3>Ingredients per portion</h3>
+            <div class="component-grid">
+                {% for ingredient in ingredients %}
+                    <label>{{ ingredient.name }} ({{ ingredient.baseUnit.value }})
+                        <input name="ingredient_quantity[{{ ingredient.id }}]" type="number" min="0" step="0.001" placeholder="0">
+                    </label>
+                {% endfor %}
+            </div>
+            {% if preparations is not empty %}
+                <h3>Reusable preparations per portion</h3>
+                <div class="component-grid">
+                    {% for preparation in preparations %}
+                        <label>{{ preparation.name }} ({{ preparation.recipe.yieldUnit.value }})
+                            <input name="preparation_quantity[{{ preparation.id }}]" type="number" min="0" step="0.001" placeholder="0">
+                        </label>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <button type="submit">Add dish</button>
+        </form>
+    </section>
+    <h2>Dish list</h2>
+    <div class="table-wrap"><table><thead><tr><th>Dish</th><th>Price</th><th>Status</th></tr></thead><tbody>
+        {% for dish in dishes %}<tr><td>{{ dish.name }}</td><td>{{ (dish.priceCents / 100)|number_format(2, '.', ',') }} MAD</td><td>{{ dish.active ? 'Active' : 'Inactive' }}</td></tr>
+        {% else %}<tr><td colspan="3">No dishes yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+{% endblock %}
