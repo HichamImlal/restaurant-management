@@ -82,9 +82,9 @@ final class OpenFoodFactsClientTest extends TestCase
     {
         $http = new MockHttpClient(static function (string $method, string $url, array $options) use ($response): MockResponse {
             self::assertSame('GET', $method);
-            self::assertSame('https://world.openfoodfacts.net/api/v3.6/product/12345678.json', $url);
-            self::assertSame('TestApp/1.0 (test@example.test)', $options['headers']['User-Agent']);
-            self::assertSame(['off', 'off'], $options['auth_basic']);
+            self::assertSame('https://world.openfoodfacts.net/api/v3.6/product/12345678.json?fields=code%2Cproduct_name%2Cbrands%2Callergens%2Callergens_tags', $url);
+            self::assertSame('User-Agent: TestApp/1.0 (test@example.test)', $options['normalized_headers']['user-agent'][0] ?? null);
+            self::assertSame('Authorization: Basic b2ZmOm9mZg==', $options['normalized_headers']['authorization'][0] ?? null);
             return $response;
         });
 

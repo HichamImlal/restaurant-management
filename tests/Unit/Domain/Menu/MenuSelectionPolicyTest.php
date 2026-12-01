@@ -18,6 +18,7 @@ final class MenuSelectionPolicyTest extends TestCase
     {
         [$menu, $choices] = $this->menuWithSection(1, 2);
 
+        $this->expectNotToPerformAssertions();
         (new MenuSelectionPolicy())->assertValid($menu, [$choices[0]]);
     }
 

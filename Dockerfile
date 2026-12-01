@@ -9,8 +9,8 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
-COPY composer.json ./
-RUN composer install --no-interaction --prefer-dist --no-progress --no-scripts
+COPY composer.json composer.lock ./
+RUN composer install --no-interaction --prefer-dist --no-progress --no-plugins --no-scripts
 
 COPY . ./
 

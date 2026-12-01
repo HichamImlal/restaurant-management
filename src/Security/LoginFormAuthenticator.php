@@ -21,7 +21,7 @@ final class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
     {
     }
 
-    public function supports(Request $request): ?bool
+    public function supports(Request $request): bool
     {
         return $request->attributes->get('_route') === 'app_login' && $request->isMethod('POST');
     }
