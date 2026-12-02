@@ -33,8 +33,7 @@ final class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
         if (strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false || strlen($password) > 4096) {
             throw new BadCredentialsException('Invalid credentials.');
         }
-        $request->getSession()->set(Security::LAST_USERNAME, $email);
-
+$request->getSession()->set('_security.last_username', $email);
         return new Passport(
             new UserBadge($email),
             new PasswordCredentials($password),
